@@ -1535,22 +1535,47 @@ return view.extend({
 					])
 				])
 			];
-			cardBits.push(E('section', { 'class': 'overview-card__block overview-card__block--limit' }, [
-			E('div', { 'class': 'overview-limit-line' }, [
-				E('span', { 'class': 'overview-limit-k' }, [ _('Inbound') ]),
-				E('span', { 'class': 'overview-limit-v' }, [
-					'IPv4 ' + formatLimitKbpsRate(ifaceLimit ? ifaceLimit.up_v4_kbps : 0) +
-					' · IPv6 ' + formatLimitKbpsRate(ifaceLimit ? ifaceLimit.up_v6_kbps : 0)
+			if (item.source_ip_stats && item.source_ip_stats.length) {
+				var sourceRows = [];
+				for (var j = 0; j < item.source_ip_stats.length; j++) {
+					var src = item.source_ip_stats[j] || {};
+					var metrics = src.metrics || {};
+					var directionLabel = src.direction === 1 ? _('Ingress') : _('Egress');
+					var bytesLabel = formatBytes(asNum(metrics.up_bytes) + asNum(metrics.down_bytes));
+					sourceRows.push(E('div', { 'class': 'overview-limit-line' }, [
+						E('span', { 'class': 'overview-limit-k' }, [ src.ip || '—' ]),
+						E('span', { 'class': 'overview-limit-v' }, [ directionLabel + ' · ' + bytesLabel ])
+					]));
+				}
+				cardBits.push(E('section', { 'class': 'overview-card__block overview-card__block--limit' }, [
+					E('div', { 'class': 'overview-limit-line' }, [
+						E('span', { 'class': 'overview-limit-k' }, [ _('Source IP stats') ]),
+						E('span', { 'class': 'overview-limit-v' }, [ _('Virtual interfaces only') ])
+					]),
+					E('div', { 'class': 'overview-limit-line' }, [
+						E('span', { 'class': 'overview-limit-k' }, [ _('IPv4 / IPv6') ]),
+						E('span', { 'class': 'overview-limit-v' }, [ String(item.source_ip_stats.length) + ' ' + _('entries') ])
+					]),
+					sourceRows
+				]));
+			} else {
+				cardBits.push(E('section', { 'class': 'overview-card__block overview-card__block--limit' }, [
+				E('div', { 'class': 'overview-limit-line' }, [
+					E('span', { 'class': 'overview-limit-k' }, [ _('Inbound') ]),
+					E('span', { 'class': 'overview-limit-v' }, [
+						'IPv4 ' + formatLimitKbpsRate(ifaceLimit ? ifaceLimit.up_v4_kbps : 0) +
+						' · IPv6 ' + formatLimitKbpsRate(ifaceLimit ? ifaceLimit.up_v6_kbps : 0)
+					])
+				]),
+				E('div', { 'class': 'overview-limit-line' }, [
+					E('span', { 'class': 'overview-limit-k' }, [ _('Outbound') ]),
+					E('span', { 'class': 'overview-limit-v' }, [
+						'IPv4 ' + formatLimitKbpsRate(ifaceLimit ? ifaceLimit.down_v4_kbps : 0) +
+						' · IPv6 ' + formatLimitKbpsRate(ifaceLimit ? ifaceLimit.down_v6_kbps : 0)
+					])
 				])
-			]),
-			E('div', { 'class': 'overview-limit-line' }, [
-				E('span', { 'class': 'overview-limit-k' }, [ _('Outbound') ]),
-				E('span', { 'class': 'overview-limit-v' }, [
-					'IPv4 ' + formatLimitKbpsRate(ifaceLimit ? ifaceLimit.down_v4_kbps : 0) +
-					' · IPv6 ' + formatLimitKbpsRate(ifaceLimit ? ifaceLimit.down_v6_kbps : 0)
-				])
-			])
-			]));
+				]));
+			}
 			var card = E('article', { 'class': 'overview-card' }, cardBits);
 			grid.appendChild(card);
 		}
